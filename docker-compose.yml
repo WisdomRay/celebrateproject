@@ -1,0 +1,46 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: celebrate_fe
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+  backend:
+    build: ./backend
+    container_name: celebrate_be
+    ports:
+      - "3001:8000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/celebrate_db
+      PORT: 8000
+    depends_on:
+      - postgres
+    command: npm run start:dev
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: celebrate_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: celebrate_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_celebrate_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d celebrate_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_celebrate_data:

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* ========================================
+     YIELD TRACE BRAND
+     ======================================== */
+
+  --color-primary: #ac2a5d;
+  --color-primary-light: #ff6b9d;
+  --color-gold: #eaf6e7;
+  --color-primary-soft: #574146;
+  --color-primary-subtle: #8a7176;
+  --color-surface: #fff8f8;
+
+  /* ========================================
+     TEXT
+     ======================================== */
+
+  --color-text: #24181b;
+  --color-border: #f9e3e7;
+}
+
+@layer components {
+  .containerClass {
+    @apply w-[90%] max-w-300 mx-auto;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-surface;
+  }
+}
