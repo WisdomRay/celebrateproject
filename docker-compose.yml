@@ -5,9 +5,17 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - frontend_node_modules:/app/node_modules
     command: npm run dev
+    develop:
+      watch:
+        - path: ./frontend/src
+          target: /app/src
+          action: sync
+        - path: ./frontend/package.json
+          action: rebuild
+        - path: ./frontend/package-lock.json
+          action: rebuild
 
   backend:
     build: ./backend
@@ -15,32 +23,40 @@ services:
     ports:
       - "3001:8000"
     volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      DATABASE_URL: postgresql://postgres:password@postgres:5432/celebrate_db
-      PORT: 8000
+      - backend_node_modules:/app/node_modules
+    env_file:
+      - .env
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     command: npm run start:dev
+    develop:
+      watch:
+        - path: ./backend/src
+          target: /app/src
+          action: sync
+        - path: ./backend/package.json
+          action: rebuild
+        - path: ./backend/package-lock.json
+          action: rebuild
 
   postgres:
     image: postgres:16-alpine
     container_name: celebrate_db
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: celebrate_db
+    env_file:
+      - .env
     ports:
       - "5432:5432"
     volumes:
       - pg_celebrate_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d celebrate_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
 volumes:
+  frontend_node_modules:
+  backend_node_modules:
   pg_celebrate_data:
